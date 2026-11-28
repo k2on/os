@@ -27,6 +27,10 @@ pub struct Spec {
     pub file: String,
     /// Shell script whose stdout is the value; None means entered by hand.
     pub generate: Option<String>,
+    /// Shell script reading the value on stdin whose stdout is its public half
+    /// (an age key's recipient), kept beside it in plain text as <key>.pub.
+    #[serde(default)]
+    pub public: Option<String>,
     /// Filled in by a service command rather than here: listed, never prompted for.
     #[serde(default)]
     pub optional: bool,
@@ -282,6 +286,9 @@ pub fn run(ctx: &Ctx, dry_run: bool) -> Result<()> {
         ctx.git_secrets(&["add", &format!("vars/{name}")])?;
     }
 
+    // Public halves written now change recipients (a person's key, for
+    // their home's secrets): checked again once everything is created.
+    let mut published = false;
     for (file, keys) in &missing {
         let mut values = BTreeMap::new();
         for key in keys {
@@ -294,9 +301,42 @@ pub fn run(ctx: &Ctx, dry_run: bool) -> Result<()> {
                 .to_string(),
                 None => ctx.prompt_hidden(&format!("  enter {key}"))?,
             };
+            if let Some(script) = &manifest.secrets[key].public {
+                publish(ctx, key, script, &value)?;
+                published = true;
+            }
             values.insert(key.clone(), value);
         }
         manifest.store(ctx, file, &values)?;
     }
+    if published {
+        println!("\npublic keys changed recipients; checking again");
+        return run(ctx, false);
+    }
     Ok(())
+}
+
+/// Writes secrets/vars/<key>.pub: what `script` makes of the value, in plain
+/// text, for Nix to read (lib/secrets.nix).
+fn publish(ctx: &Ctx, key: &str, script: &str, value: &str) -> Result<()> {
+    let mut child = Command::new("bash")
+        .args(["-c", script])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::inherit())
+        .spawn()
+        .with_context(|| format!("starting the public script of {key}"))?;
+    child
+        .stdin
+        .take()
+        .expect("piped stdin")
+        .write_all(format!("{value}\n").as_bytes())?;
+    let out = child.wait_with_output()?;
+    if !out.status.success() {
+        bail!("the public script of {key} failed ({})", out.status);
+    }
+    let name = format!("{key}.pub");
+    fs::write(vars_dir(ctx).join(&name), &out.stdout)
+        .with_context(|| format!("writing secrets/vars/{name}"))?;
+    ctx.git_secrets(&["add", &format!("vars/{name}")])
 }

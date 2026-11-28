@@ -18,6 +18,7 @@ members = [
   "services/dash/rollout",
   "dav",
   "thunderbird",
+  "services/keys/server",
 ]
 
 [workspace.package]

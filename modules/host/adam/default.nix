@@ -24,6 +24,7 @@ in
       service-git
       service-harken
       service-home
+      service-keys
       service-money
       service-pass
       service-photos

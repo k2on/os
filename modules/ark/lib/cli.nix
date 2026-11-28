@@ -36,6 +36,8 @@
             --prefix PATH : ${
               pkgs.lib.makeBinPath [
                 pkgs.sops
+                # Person keys: `ark secrets` makes them (services/keys).
+                pkgs.age
                 pkgs.age-plugin-yubikey
                 pkgs.libfido2
               ]

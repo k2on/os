@@ -1,0 +1,15 @@
+[package]
+name = "ark-keys"
+description = "People's age keys, for their desktop as they sign in, once Kanidm accepts their password"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+ureq.workspace = true
+tokio.workspace = true
+hyper.workspace = true
+hyper-util.workspace = true
+http-body-util.workspace = true

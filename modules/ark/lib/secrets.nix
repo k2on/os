@@ -21,7 +21,7 @@
 # host builds without it: it is not in sops.secrets, so a module tests
 # `config.sops.secrets ? <name>` to use it only once it is there.
 #
-# Every attribute other than `generate`, `file` and `optional` is passed through to
+# Every attribute other than `generate`, `public`, `file` and `optional` is passed through to
 # sops.secrets.<name>, so owner/group/mode/restartUnits/... work as usual.
 # Each declaration reads secrets/vars/<file>.yaml (by default one file per
 # key), encrypted to ark.adminKeys (secrets/ark.nix) plus ark.hostKey of
@@ -88,6 +88,11 @@ let
         default = null;
         description = "null: entered by hand. true: random alphanumerics. string: shell script whose stdout is the value.";
       };
+      options.public = lib.mkOption {
+        type = lib.types.nullOr lib.types.str;
+        default = null;
+        description = "Shell script reading the value on stdin whose stdout is its public half (`age-keygen -y` for an age key): `ark secrets` keeps it beside the file, as ${varsDir}/<key>.pub, in plain text.";
+      };
       options.optional = lib.mkOption {
         type = lib.types.bool;
         default = false;
@@ -120,6 +125,7 @@ let
             "generate"
             "file"
             "optional"
+            "public"
           ]
           // {
             sopsFile = varsFile s.file;
@@ -219,6 +225,7 @@ let
       prev =
         acc.${s.key} or {
           generate = null;
+          public = null;
           optional = true;
           hosts = [ ];
           recipients = [ ];
@@ -229,6 +236,7 @@ let
       ${s.key} = {
         file = s.file;
         generate = if s.generate == null then prev.generate else script s.generate;
+        public = if s.public == null then prev.public else s.public;
         # Optional only if every declaration says so.
         optional = prev.optional && s.optional;
         hosts = lib.unique (prev.hosts ++ [ by ]);
@@ -286,6 +294,7 @@ let
         lib.nameValuePair s.key {
           file = "infra";
           generate = script s.generate;
+          public = null;
           inherit (s) optional;
           hosts = [ ];
           recipients = [ ];

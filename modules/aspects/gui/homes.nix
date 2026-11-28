@@ -7,9 +7,18 @@
 # downloading what a cache has and building the rest, keeps it from garbage
 # collection, and activates it. After a deploy it runs again for whoever is
 # signed in, so their home follows main as the system does.
+#
+# Their home's secrets need their age key, which adam keeps
+# (services/keys). The first time someone signs in to a desktop, the
+# greeter passes their password, once Kanidm has accepted it, to
+# ark-home-key, which asks adam for the key and leaves it in
+# /run/ark-home/<person>, theirs alone; ark-home moves it into their
+# home, ~/.config/sops/age/keys.txt, before activating it. Later sign-ins
+# find it there and ask nothing.
 { config, ... }:
 let
   homes = config.flake.homeConfigurations or { };
+  keys = "https://keys.${config.ark.mainDomain}/key";
 in
 {
   den.aspects.gui.nixos =
@@ -30,6 +39,7 @@ in
         runtimeInputs = [
           config.nix.package
           pkgs.coreutils
+          config.systemd.package
         ];
         text = ''
           recipe=/etc/ark/homes/$USER
@@ -40,6 +50,18 @@ in
           drv=$(readlink -f "$recipe")
           state=''${XDG_STATE_HOME:-$HOME/.local/state}/ark
           mkdir -p "$state"
+
+          # Their key, if the greeter just brought it from adam.
+          key=''${XDG_CONFIG_HOME:-$HOME/.config}/sops/age/keys.txt
+          brought=/run/ark-home/$USER/keys.txt
+          if [ ! -e "$key" ] && [ -e "$brought" ]; then
+            mkdir -p "$(dirname "$key")"
+            install -m 600 "$brought" "$key"
+            rm -f "$brought"
+            echo "Placed $USER's key from adam."
+            # A home already active decrypts its secrets now.
+            systemctl --user restart sops-nix.service || true
+          fi
 
           if [ -e "$state/home" ] && [ "$(readlink "$state/home.drv" || true)" = "$drv" ]; then
             echo "Home is up to date."
@@ -53,6 +75,39 @@ in
           ln -sfn "$drv" "$state/home.drv"
         '';
       };
+
+      # In the greeter's sign-in, as root, after Kanidm accepted the password
+      # (on stdin): fetch the person's key from adam, unless they have it.
+      ark-home-key = pkgs.writeShellApplication {
+        name = "ark-home-key";
+        runtimeInputs = [
+          pkgs.coreutils
+          pkgs.curl
+          pkgs.getent
+          pkgs.jq
+        ];
+        text = ''
+          user=$PAM_USER
+          [ -e "/etc/ark/homes/$user" ] || exit 0
+          IFS=: read -r _ _ _ gid _ home _ < <(getent passwd "$user") || exit 0
+          [ -e "$home/.config/sops/age/keys.txt" ] && exit 0
+          drop=/run/ark-home/$user
+          [ -e "$drop/keys.txt" ] && exit 0
+
+          IFS= read -r -d "" password || true
+          # In the environment, not the command line, where anyone could see it.
+          key=$(
+            USER_NAME=$user PASSWORD=$password jq -n '{user: env.USER_NAME, password: env.PASSWORD}' \
+              | curl --silent --fail --max-time 10 --json @- ${keys} \
+              | jq --exit-status --raw-output .key
+          ) || { echo "ark-home-key: no key for $user from adam" >&2; exit 0; }
+
+          install -d -m 700 -o "$user" -g "$gid" "$drop"
+          (umask 077 && printf '%s\n' "$key" > "$drop/keys.txt.new")
+          chown "$user:$gid" "$drop/keys.txt.new"
+          mv "$drop/keys.txt.new" "$drop/keys.txt"
+        '';
+      };
     in
     {
       environment.etc = lib.mapAttrs' (
@@ -63,6 +118,31 @@ in
       ) recipes;
 
       environment.systemPackages = [ ark-home ];
+
+      systemd.tmpfiles.rules = [ "d /run/ark-home 0755 root root -" ];
+
+      # The greeter's sign-in: Kanidm, then on success ark-home-key with the
+      # same password, then in. Kanidm is otherwise `sufficient`, which would
+      # end it there; on anything but success it skips the two after it, to
+      # pam_deny, as before. Local accounts pass at pam_unix, earlier.
+      security.pam.services.greetd.rules.auth = {
+        kanidm.control = lib.mkForce "[success=ok default=2]";
+        ark-home-key = {
+          order = config.security.pam.services.greetd.rules.auth.kanidm.order + 50;
+          control = "optional";
+          modulePath = "${config.security.pam.package}/lib/security/pam_exec.so";
+          args = [
+            "expose_authtok"
+            "quiet"
+            (lib.getExe ark-home-key)
+          ];
+        };
+        ark-home-in = {
+          order = config.security.pam.services.greetd.rules.auth.kanidm.order + 100;
+          control = "sufficient";
+          modulePath = "${config.security.pam.package}/lib/security/pam_permit.so";
+        };
+      };
 
       systemd.user.services.ark-home = {
         description = "Build and activate this person's home";

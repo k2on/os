@@ -16,7 +16,12 @@
 # {name} for the username: Kanidm keeps no pictures, so it is patched to
 # make the claim from that (host/adam/kanidm.nix), and services/photos
 # serves everyone's Immich picture there.
-{ lib, config, ... }:
+{
+  lib,
+  config,
+  root,
+  ...
+}:
 let
   mainDomain = config.ark.mainDomain;
 
@@ -79,9 +84,16 @@ in
             };
             options.ageKey = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
-              default = null;
+              # The public half of the key adam keeps for them
+              # (services/keys), once `ark secrets` has made it.
+              default =
+                let
+                  pub = root + "/secrets/vars/age_key_${name}.pub";
+                in
+                if builtins.pathExists pub then lib.trim (builtins.readFile pub) else null;
+              defaultText = lib.literalExpression "secrets/vars/age_key_<name>.pub";
               example = "age1...";
-              description = "age recipient of the person's own key (~/.config/sops/age/keys.txt in their home), which their home's secrets are encrypted to (lib/secrets.nix).";
+              description = "age recipient of the person's own key (~/.config/sops/age/keys.txt in their home), which their home's secrets are encrypted to (lib/secrets.nix). adam keeps the key itself and hands it to their desktop when they sign in (services/keys).";
             };
           }
         )
