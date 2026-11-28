@@ -59,20 +59,30 @@ in
             install -m 600 "$brought" "$key"
             rm -f "$brought"
             echo "Placed $USER's key from adam."
-            # A home already active decrypts its secrets now.
-            systemctl --user restart sops-nix.service || true
+            placed=1
           fi
 
           if [ -e "$state/home" ] && [ "$(readlink "$state/home.drv" || true)" = "$drv" ]; then
             echo "Home is up to date."
-            exit 0
+          else
+            echo "Building $USER's home: $drv"
+            # $state/home is a garbage collector root for it.
+            home=$(nix-store --realise "$drv" --add-root "$state/home")
+            "$home/activate"
+            ln -sfn "$drv" "$state/home.drv"
+
+            # At sign-in their systemd is still starting, and home-manager
+            # leaves services alone until it has ("not running"): the ones
+            # this home brings (sops-nix, pimsync) would wait for the next
+            # sign-in. They start now; not waiting, as this is one of them.
+            systemctl --user daemon-reload
+            systemctl --user start --no-block default.target
           fi
 
-          echo "Building $USER's home: $drv"
-          # $state/home is a garbage collector root for it.
-          home=$(nix-store --realise "$drv" --add-root "$state/home")
-          "$home/activate"
-          ln -sfn "$drv" "$state/home.drv"
+          # A key just placed opens the secrets of a home already active.
+          if [ -n "''${placed:-}" ]; then
+            systemctl --user restart --no-block sops-nix.service || true
+          fi
         '';
       };
 
