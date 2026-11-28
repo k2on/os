@@ -1,4 +1,4 @@
-{ self, ... }:
+{ ... }:
 {
   flake.nixosModules.koonMaxConfiguration =
     {
@@ -7,10 +7,6 @@
       ...
     }:
     {
-      imports = [
-        self.nixosModules.koonMaxUser
-      ];
-
       boot.binfmt.emulatedSystems = [ "x86_64-linux" ];
 
       networking.networkmanager.plugins = with pkgs; [

@@ -25,10 +25,6 @@ in
       gui
     ];
 
-    # His local account's password (a hash, ./user.nix). His other secrets
-    # are his home's own (lib/secrets.nix).
-    secrets.max-password.neededForUsers = true;
-
     nixos = {
       imports = [
         ./_hardware-configuration.nix
