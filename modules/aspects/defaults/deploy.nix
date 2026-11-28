@@ -11,7 +11,7 @@
 # The repo is public and fetched over HTTPS, from Gitea and GitHub alike.
 # Its secrets submodule is not: Nix fetches it (comin evaluates with
 # submodules) as root through ssh, signing in to Gitea with the host's own
-# ssh key, modules/keys/hosts/<host>.pub, a read-only deploy key on
+# ssh key, modules/host/<host>/keys/ssh_host_ed25519_key.pub, a read-only deploy key on
 # max/secrets.
 #
 # There is no order between hosts: each takes main when it sees it. A change
@@ -74,6 +74,9 @@ in
 
         # Nix fetches the submodule with git; comin's unit has only nix and ssh.
         systemd.services.comin.path = [ pkgs.git ];
+        # And root deploying by hand (`just rebuild`, nixos-rebuild --flake
+        # '.?submodules=1#<host>'), whoever's home has its own git or not.
+        programs.git.enable = true;
 
         # Root's way into Gitea for the submodule: the host key, nobody else's.
         programs.ssh.extraConfig = ''

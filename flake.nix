@@ -11,6 +11,12 @@
     import-tree.url = "github:vic/import-tree";
     treefmt-nix.url = "github:numtide/treefmt-nix";
     treefmt-nix.inputs.nixpkgs.follows = "nixpkgs";
+    # Files generated into the repo, each with a check that it is current
+    # (modules/ark/lib/host-keys.nix). A flake-parts module, imported as a file.
+    files = {
+      url = "github:mightyiam/files";
+      flake = false;
+    };
 
     nixos-apple-silicon.url = "github:nix-community/nixos-apple-silicon?ref=release-2026-07-30";
 

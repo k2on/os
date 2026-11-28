@@ -109,6 +109,11 @@ let
       options.ark = {
         hostKey = lib.mkOption {
           type = lib.types.str;
+          # ssh-to-age of its ssh host key, in its folder (lib/host-keys.nix).
+          default = lib.trim (
+            builtins.readFile (root + "/modules/host/${config.networking.hostName}/keys/age.pub")
+          );
+          defaultText = lib.literalExpression "modules/host/<host>/keys/age.pub";
           description = "age recipient of this host: ssh-to-age of its ed25519 host key.";
         };
         secrets = lib.mkOption {

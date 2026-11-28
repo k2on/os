@@ -74,6 +74,22 @@
         "type": "github"
       }
     },
+    "files": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795718799,
+        "narHash": "sha256-yKfbr2kGuWx2Qcb+mirG38BYC4VSQui8BaiXSVceDC0=",
+        "owner": "mightyiam",
+        "repo": "files",
+        "rev": "4992406bf429afd9d828fd6079374514ec63c1e1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mightyiam",
+        "repo": "files",
+        "type": "github"
+      }
+    },
     "firefox-addons": {
       "inputs": {
         "nixpkgs": [
@@ -405,6 +421,7 @@
         "comin": "comin",
         "den": "den",
         "disko": "disko",
+        "files": "files",
         "firefox-addons": "firefox-addons",
         "flake-parts": "flake-parts",
         "home-manager": "home-manager",

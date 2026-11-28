@@ -1,7 +1,5 @@
-# Max's programs: what was cale's system packages, now his home's, so they
-# come with him (his home) rather than with the machine. What
-# is the machine's (its battery, the network, a disk tool, an editor for
-# root) stays in ./configuration.nix.
+# Max's programs: his home's, so they come with him to any desktop
+# rather than staying with one machine.
 { self, config, ... }:
 let
   domain = config.ark.mainDomain;
@@ -15,6 +13,11 @@ in
     {
       home.packages = with pkgs; [
         just
+
+        vim
+        wget
+        file
+        gparted
 
         libreoffice-qt
 

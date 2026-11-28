@@ -1,8 +1,7 @@
-# cale: Max's laptop (Apple silicon), as a den host so it can take aspects
-# like the others (`just rebuild` builds .#cale); the machine's own setup
-# stays in koonMaxConfiguration (./configuration.nix).
+# cale: a MacBook (Apple silicon), a desktop for whoever in the family
+# signs in (`just rebuild` builds .#cale). Everything it has comes from its
+# aspects; what is anyone's own is in their home (homes/<person>).
 {
-  self,
   inputs,
   den,
   ...
@@ -28,12 +27,12 @@ in
     nixos = {
       imports = [
         ./_hardware-configuration.nix
-        self.nixosModules.koonMaxConfiguration
       ];
 
-      # Its age recipient (ssh-to-age of the host's ed25519 key), for the
-      # secrets its aspects declare (lib/secrets.nix).
-      ark.hostKey = "age1xvd63fqayxsjssn7ax7sayr3s49s295lwle8peffpa83tayygpuqkvvlqt";
+      # Builds for x86_64-linux too (ark's hosts), under emulation.
+      boot.binfmt.emulatedSystems = [ "x86_64-linux" ];
+
+      system.stateVersion = "25.05";
     };
   };
 }
