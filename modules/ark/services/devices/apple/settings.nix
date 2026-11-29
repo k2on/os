@@ -70,15 +70,10 @@ in
     }
   ];
 
-  # Black, Lock Screen and Home Screen, kept by the restriction below.
-  ark.devices.apple.wallpaper.color = "black";
-
   ark.devices.apple.profiles.restrictions = [
     {
       PayloadType = "com.apple.applicationaccess";
       PayloadDisplayName = "Restrictions";
-      # The wallpaper stays what's set above.
-      allowWallpaperModification = false;
       # Apple's own apps that can't be deleted are hidden instead
       # (supervised only): gone from the home screen and App Library.
       # IDs: support.apple.com/guide/deployment/depece748c41 (case matters).
