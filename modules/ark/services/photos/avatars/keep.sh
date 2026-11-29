@@ -15,6 +15,9 @@ tmp=$STATE/new
 # Beside it, hidden, so the rename is atomic.
 next=$(dirname "$OUT")/.$(basename "$OUT").new
 have=$(cat "$tagfile" 2>/dev/null || echo unknown)
+# The tag is of a file it wrote; with that file gone (removed along with an
+# account, or by hand), the picture is fetched again, unchanged or not.
+[ -e "$OUT" ] || have=unknown
 while true; do
   # Held up to 50 minutes; keepalive notices a dead connection in about
   # three (a suspend restarts this anyway).
