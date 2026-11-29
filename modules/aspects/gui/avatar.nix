@@ -4,7 +4,8 @@
 # GNOME's and others through AccountsService: part of every desktop
 # (aspects/gui).
 #
-# For every login on the host who is also in ark.persons, one service
+# For everyone who may sign in to a desktop (ark.login.desktop.members:
+# Kanidm accounts, not the host's own), one service
 # holds a long poll on services/photos (../../ark/services/photos/avatars:
 # keep.sh, against src/http.rs) with the tag of the picture it has: it is
 # answered the moment the picture changes, and writes it. By default the
@@ -31,9 +32,7 @@ in
       ...
     }:
     let
-      people = lib.filter (name: ark.persons ? ${name}) (
-        lib.attrNames (lib.filterAttrs (_: u: u.isNormalUser) config.users.users)
-      );
+      people = lib.filter (name: ark.persons ? ${name}) ark.login.desktop.members;
       icons = "/var/lib/AccountsService/icons";
 
       # The loop itself, with the tools it calls.
