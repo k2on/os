@@ -30,6 +30,7 @@ in
       service-photos
       service-radicale
       service-waka
+      service-webdav
       ark-nginx
       service-sivrad
       service-sivrad-browser

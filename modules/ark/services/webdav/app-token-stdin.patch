@@ -1,0 +1,53 @@
+diff --git a/src/commands/app_token.rs b/src/commands/app_token.rs
+index 0f60107e..a75ba85e 100644
+--- a/src/commands/app_token.rs
++++ b/src/commands/app_token.rs
+@@ -16,6 +16,11 @@ pub struct CreateArgs {
+     principal: String,
+     #[arg(long, help = "The app name")]
+     name: String,
++    #[arg(
++        long,
++        help = "Read the token from stdin instead of generating one (prints only its id)"
++    )]
++    stdin: bool,
+ }
+ 
+ #[derive(Debug, Parser)]
+@@ -54,15 +59,30 @@ pub async fn cmd_app_token(
+     };
+ 
+     match &command {
+-        AppTokenCommand::Create(CreateArgs { name, .. }) => {
+-            let token = generate_app_token();
++        AppTokenCommand::Create(CreateArgs { name, stdin, .. }) => {
++            let token = if *stdin {
++                let mut token = String::new();
++                std::io::stdin().read_line(&mut token)?;
++                let token = token.trim_end().to_string();
++                if token.is_empty() {
++                    anyhow::bail!("Token is empty");
++                }
++                token
++            } else {
++                generate_app_token()
++            };
+             let mut token_id = user_store
+                 .add_app_token(principal, name.clone(), token.clone())
+                 .await?;
+-            // Get first 4 characters of token identifier
+-            token_id.truncate(4);
+-            // This will be a hint for the token validator which app token hash to verify against
+-            println!("{token_id}_{token}");
++            if *stdin {
++                // The caller has the token already; don't echo it into logs.
++                println!("{token_id}");
++            } else {
++                // Get first 4 characters of token identifier
++                token_id.truncate(4);
++                // This will be a hint for the token validator which app token hash to verify against
++                println!("{token_id}_{token}");
++            }
+         }
+         AppTokenCommand::Remove(RemoveArgs { id, .. }) => {
+             user_store.remove_app_token(principal, id).await?;
