@@ -23,6 +23,14 @@
     mirror = "light.kitchen";
   };
 
+  # Lamps on smart plugs: switches, not lights, so the rooms' light actions
+  # pass them by; the panels switch them alongside.
+  plugs = {
+    livingRoom = [
+      "switch.tree_lights"
+    ];
+  };
+
   # The rooms' Hue groups.
   groups = {
     livingRoom = "light.living_room";

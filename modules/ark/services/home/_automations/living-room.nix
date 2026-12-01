@@ -7,6 +7,7 @@ l.panel {
     id = "1780254699902";
     alias = "Toggle Lights";
     target.area_id = "living_room";
+    plugs = d.plugs.livingRoom;
   };
   brightness = {
     id = "1793318400003";

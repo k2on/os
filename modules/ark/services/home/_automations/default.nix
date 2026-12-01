@@ -12,7 +12,7 @@ let
     let
       base = import ./lib.nix { inherit lib; };
     in
-    base // { panel = import ./panel.nix { l = base; }; };
+    base // { panel = import ./panel.nix { l = base; inherit lib; }; };
   files = {
     living-room = import ./living-room.nix { inherit d l; };
     bedroom = import ./bedroom.nix { inherit d l; };

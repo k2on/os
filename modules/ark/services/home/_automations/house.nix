@@ -18,6 +18,10 @@
           "living_room"
         ];
       }
+      {
+        action = "switch.turn_off";
+        target.entity_id = d.plugs.livingRoom;
+      }
     ];
     mode = "single";
   }
@@ -47,6 +51,10 @@
           d.groups.bedroom
           d.groups.livingRoom
         ];
+      }
+      {
+        action = "switch.turn_off";
+        target.entity_id = d.plugs.livingRoom;
       }
     ];
     mode = "single";
