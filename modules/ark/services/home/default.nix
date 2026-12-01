@@ -37,6 +37,7 @@ in
         virtualisation.oci-containers =
           let
             devices = import ./_automations/devices.nix;
+            speakers = import ./_speakers.nix;
             automations = import ./_automations { inherit pkgs lib; };
             lamps = names: lib.concatMapStrings (n: "\n      - ${n}") names;
             hass_config = pkgs.writeText "configuration.yaml" ''
@@ -76,9 +77,7 @@ in
                   user: "${service.oidc.groups.members.claim}"
               sonos:
                 media_player:
-                  hosts:
-                    - 10.0.0.77
-                    - 10.0.0.186
+                  hosts:${lib.concatMapStrings (ip: "\n      - ${ip}") (lib.attrValues speakers)}
               # One Adaptive Lighting switch per room, over the room's lamps
               # one by one. Not the room's Hue group (light.living_room,
               # light.bedroom_2): Adaptive Lighting can't see into a Hue
