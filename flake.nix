@@ -63,6 +63,14 @@
       url = "github:nlewo/comin";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    # Diagrams of the network, drawn from the hosts' own configs
+    # (modules/topology.nix): nix build .#topology.x86_64-linux.config.output
+    nix-topology = {
+      url = "github:oddlama/nix-topology";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.flake-parts.follows = "flake-parts";
+    };
   };
 
   # secrets/ is the private submodule: besides sops files it carries the
