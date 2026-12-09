@@ -206,7 +206,30 @@ in
           enable = true;
           # The vps stays on stable nixpkgs; only headscale itself tracks
           # unstable so it keeps pace with the tailscale clients.
-          package = pkgs.pkgs-unstable.headscale;
+          # 0.29.8 sends each peer its own capability version; before it,
+          # Tailscale >= 1.106 clients try post-quantum handshakes with older
+          # peers that never answer (juanfont/headscale#3813). Drop this once
+          # unstable has 0.29.8.
+          package =
+            (pkgs.pkgs-unstable.headscale.override {
+              buildGoModule = pkgs.pkgs-unstable.buildGo127Module;
+            }).overrideAttrs
+              (
+                finalAttrs: old: {
+                  version = "0.29.8";
+                  src = old.src.override {
+                    tag = "v${finalAttrs.version}";
+                    hash = "sha256-hb57o443dOI0PL0BiatIO0LjvjH5dOgjPXGNLCg8p0c=";
+                  };
+                  vendorHash = "sha256-ADl65VpgS3uKYX0dYkRPPKcOelD9sJdwlq+CA0eA7Nk=";
+                  # It and its tailscale.com ask for go 1.27.3; this unstable
+                  # has 1.27.1, which refuses newer patch releases.
+                  preBuild = (old.preBuild or "") + ''
+                    chmod u+w vendor vendor/modules.txt
+                    sed -i 's/go 1\.27\.[0-9]*$/go 1.27.1/' go.mod vendor/modules.txt
+                  '';
+                }
+              );
           address = "127.0.0.1"; # only nginx talks to it directly
           port = service.port;
           settings = {
