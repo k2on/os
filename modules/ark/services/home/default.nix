@@ -112,7 +112,10 @@ in
                 "${pkgs.home-assistant-custom-components.adaptive_lighting}/custom_components/adaptive_lighting:/config/custom_components/adaptive_lighting:ro"
               ];
               environment.TZ = "America/Chicago";
-              image = "ghcr.io/home-assistant/home-assistant:stable"; # Warning: if the tag does not change, the image will not be updated
+              # Pinned: the image is pulled only when the tag changes, so
+              # :stable stayed whatever was pulled first. To upgrade, the
+              # newest release's tag (github.com/home-assistant/core/releases).
+              image = "ghcr.io/home-assistant/home-assistant:2026.12.2";
               extraOptions = [
                 "--network=host"
                 # podman stop kills it after 10s by default, mid-shutdown: the
