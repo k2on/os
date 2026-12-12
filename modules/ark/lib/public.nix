@@ -13,8 +13,21 @@
 #
 # The host running headscale consumes this (services/headscale): one DNS
 # record and one stream-map entry per label.
+#
+# 443 is ark's nginx, which also serves every private name: nginx picks a
+# site by the Host header, not the TLS name the vps routed on, so a public
+# connection could ask for any of them. So the vps sends those labels to
+# ark.publicPort instead, where nginx (host/adam/nginx.nix) serves only
+# the public names and refuses any other Host (421). On the tailnet they
+# are on 443 as everything else.
 { lib, config, ... }:
 {
+  options.ark.publicPort = lib.mkOption {
+    type = lib.types.port;
+    default = 4443;
+    description = "The port on ark where its nginx serves only the public names (those in ark.public at 443): what the vps passes them through to.";
+  };
+
   options.ark.public = lib.mkOption {
     type = lib.types.attrsOf lib.types.port;
     default = { };

@@ -56,10 +56,11 @@ let
       ${lib.concatMapStrings (c: "  ${c}  ${upstreamName name};\n") cidrs}}
     '') restricted
   );
+  # A name at 443 is ark's nginx: its public-only port (lib/public.nix).
   publicUpstreams = lib.concatStrings (
     lib.mapAttrsToList (name: port: ''
       upstream ${upstreamName name} {
-        server ${arkTailnetIp}:${toString port};
+        server ${arkTailnetIp}:${toString (if port == 443 then ark.publicPort else port)};
       }
     '') ark.publicDomains
   );

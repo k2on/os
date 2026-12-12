@@ -9,7 +9,7 @@ in
       lib,
       host,
       ...
-    }:
+    }@args:
     let
       services = mergeServices ark-service;
       ports = assignServicePorts services;
@@ -31,6 +31,15 @@ in
           };
         }
       ) (lib.filterAttrs (_: s: s.web or true) services);
+
+      # The public names (lib/public.nix): on 443 as everything else, and on
+      # ark.publicPort, where the vps sends them and nothing else answers.
+      # Whoever defines a public name's vhost, this only adds where it
+      # listens.
+      publicPort = config.ark.publicPort;
+      publicNames = lib.attrNames (lib.filterAttrs (_: port: port == 443) config.ark.publicDomains);
+      listenOn =
+        port: ssl: map (addr: { inherit addr port ssl; }) args.config.services.nginx.defaultListenAddresses;
     in
     {
       services.nginx = {
@@ -40,18 +49,36 @@ in
         recommendedGzipSettings = true;
         clientMaxBodySize = "1G";
 
-        virtualHosts = serviceVhosts // {
-          # equivalent of cloudflared's `default = "http_status:404"`
-          "_" = {
-            default = true;
-            useACMEHost = config.ark.mainDomain;
-            addSSL = true;
-            locations."/".return = "404";
-          };
-        };
+        virtualHosts = lib.mkMerge [
+          serviceVhosts
+          (lib.genAttrs publicNames (_: {
+            listen = listenOn 80 false ++ listenOn 443 true ++ listenOn publicPort true;
+          }))
+          {
+            # equivalent of cloudflared's `default = "http_status:404"`
+            "_" = {
+              default = true;
+              useACMEHost = config.ark.mainDomain;
+              addSSL = true;
+              locations."/".return = "404";
+            };
+            # Any other name asked for on the public port: a private one,
+            # through the vps, with a public name's TLS.
+            public-other = {
+              serverName = "_";
+              default = true;
+              useACMEHost = config.ark.mainDomain;
+              onlySSL = true;
+              listen = listenOn publicPort true;
+              locations."/".return = "421";
+            };
+          }
+        ];
       };
 
       networking.firewall.allowedTCPPorts = [ 443 ]; # 80 too if you want HTTP→HTTPS redirects
+      # The public port: the vps reaches it over the tailnet.
+      networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ publicPort ];
 
       # nginx needs read access to the cert, which is group-owned by kanidm
       # TODO: FIXME
