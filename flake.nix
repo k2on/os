@@ -6,6 +6,10 @@
     nixpkgs.url = "github:nixos/nixpkgs?ref=nixos-26.05";
 
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+    # cale alone, ahead of the rest: its COSMIC needs cosmic-comp's
+    # fullscreen fix (pop-os/cosmic-comp#2683, in 1.6.0+), which 26.05's
+    # 1.2.0 doesn't have. Drop it when nixpkgs moves to 26.11.
+    nixpkgs-26-11.url = "github:nixos/nixpkgs?ref=nixos-26.11";
 
     flake-parts.url = "github:hercules-ci/flake-parts";
     import-tree.url = "github:vic/import-tree";

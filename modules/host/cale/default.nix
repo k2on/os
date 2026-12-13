@@ -12,7 +12,8 @@ let
 in
 {
   den.hosts.aarch64-linux.${name} = {
-    instantiate = inputs.nixpkgs.lib.nixosSystem;
+    # Ahead on 26.11 for COSMIC's Chromium fullscreen fix (see flake.nix).
+    instantiate = inputs.nixpkgs-26-11.lib.nixosSystem;
     color = "#f9e2af"; # yellow
     # A laptop: closed is not down.
     alwaysOn = false;
@@ -31,6 +32,11 @@ in
 
       # Builds for x86_64-linux too (ark's hosts), under emulation.
       boot.binfmt.emulatedSystems = [ "x86_64-linux" ];
+
+      # The kanidm client matches adam's server, 1.10, which 26.11 marks
+      # insecure (end-of-life); goes when the server is bumped
+      # (host/adam/kanidm.nix).
+      nixpkgs.config.permittedInsecurePackages = [ "kanidm-1.10.5" ];
 
       system.stateVersion = "25.05";
     };

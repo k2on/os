@@ -135,7 +135,14 @@ in
       # same password, then in. Kanidm is otherwise `sufficient`, which would
       # end it there; on anything but success it skips the two after it, to
       # pam_deny, as before. Local accounts pass at pam_unix, earlier.
+      # Since 26.11 greetd's own stack is only a substack of `login`; it
+      # gets its default rules back (kanidm's among them) to add to.
+      security.pam.services.greetd.useDefaultRules = lib.mkForce true;
+      security.pam.services.greetd.rules.account.login.enable = false;
+      security.pam.services.greetd.rules.password.login.enable = false;
+      security.pam.services.greetd.rules.session.login.enable = false;
       security.pam.services.greetd.rules.auth = {
+        login.enable = false;
         kanidm.control = lib.mkForce "[success=ok default=2]";
         ark-home-key = {
           order = config.security.pam.services.greetd.rules.auth.kanidm.order + 50;
