@@ -136,6 +136,7 @@
                 "blade"
                 "python"
                 "nix"
+                "nim"
               ];
 
               highlight = {
@@ -165,6 +166,7 @@
               pylsp.enable = true;
               pyright.enable = true;
               nixd.enable = true;
+              nim_langserver.enable = true;
             };
 
             keymaps = {
