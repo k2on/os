@@ -170,7 +170,11 @@
               # nimble on PATH, see extraPackages.
               nim_langserver = {
                 enable = true;
-                settings.nim.autoCheckFile = true;
+                settings.nim = {
+                  autoCheckFile = true;
+                  # Info messages ("Opening file ...") each need ENTER.
+                  notificationVerbosity = "warning";
+                };
               };
             };
 
