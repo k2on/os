@@ -175,6 +175,16 @@
                   # Info messages ("Opening file ...") each need ENTER.
                   notificationVerbosity = "warning";
                 };
+                # The server only reads notificationVerbosity once it has the
+                # settings, which is after the first file opens, so drop
+                # info messages here too.
+                extraOptions.handlers."window/showMessage".__raw = ''
+                  function(err, result, ctx)
+                    if result.type <= vim.lsp.protocol.MessageType.Warning then
+                      return vim.lsp.handlers["window/showMessage"](err, result, ctx)
+                    end
+                  end
+                '';
               };
             };
 
