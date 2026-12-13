@@ -166,6 +166,8 @@
               pylsp.enable = true;
               pyright.enable = true;
               nixd.enable = true;
+              # Checks as you type (nimls only checks on save). Needs nim and
+              # nimble on PATH, see extraPackages.
               nim_langserver = {
                 enable = true;
                 settings.nim.autoCheckFile = true;
@@ -316,7 +318,12 @@
           transparent.enable = true;
         };
 
-        extraPackages = [ pkgs.nim ];
+        # nimlangserver runs nimsuggest, and `nimble dump` on every open file;
+        # without nimble it segfaults (nil process in shutdownChildProcess).
+        extraPackages = with pkgs; [
+          nim
+          nimble
+        ];
 
         extraPlugins = with pkgs.vimPlugins; [
           stay-centered-nvim
