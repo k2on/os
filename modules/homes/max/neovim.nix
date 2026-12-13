@@ -166,7 +166,8 @@
               pylsp.enable = true;
               pyright.enable = true;
               nixd.enable = true;
-              nim_langserver.enable = true;
+              nim_langserver.enable = false;
+              nimls.enable = true;
             };
 
             keymaps = {
