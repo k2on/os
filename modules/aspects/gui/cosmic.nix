@@ -17,5 +17,13 @@
         });
       };
       environment.sessionVariables.NIXOS_OZONE_WL = "1";
+
+      # The compositor from unstable: the release's (1.2.0) never sends
+      # fullscreen windows presentation feedback, so Chromium (151+) leaves
+      # fullscreen after ~1.5s (pop-os/cosmic-comp#2683, fixed in 1.6.0).
+      # Drop it once the release has 1.6.0 or later.
+      nixpkgs.overlays = [
+        (final: prev: { cosmic-comp = final.pkgs-unstable.cosmic-comp; })
+      ];
     };
 }
