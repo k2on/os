@@ -166,8 +166,10 @@
               pylsp.enable = true;
               pyright.enable = true;
               nixd.enable = true;
-              nim_langserver.enable = false;
-              nimls.enable = true;
+              nim_langserver = {
+                enable = true;
+                settings.nim.autoCheckFile = true;
+              };
             };
 
             keymaps = {
@@ -313,6 +315,8 @@
 
           transparent.enable = true;
         };
+
+        extraPackages = [ pkgs.nim ];
 
         extraPlugins = with pkgs.vimPlugins; [
           stay-centered-nvim
