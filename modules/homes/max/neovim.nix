@@ -153,7 +153,7 @@
             enable = true;
 
             servers = {
-              tsgo.enable = true;
+              tsc.enable = true;
               tailwindcss.enable = false;
               biome.enable = false;
               rust_analyzer = {

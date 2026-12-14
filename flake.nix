@@ -28,14 +28,15 @@
     # (nixos-apple-silicon#557). Goes with nixpkgs-26-11.
     nixos-apple-silicon-main.url = "github:nix-community/nixos-apple-silicon";
 
+    # On 26.11 with the homes (modules/homes), ahead of the rest.
     home-manager = {
-      url = "github:nix-community/home-manager?ref=release-26.05";
-      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:nix-community/home-manager?ref=release-26.11";
+      inputs.nixpkgs.follows = "nixpkgs-26-11";
     };
 
     nixvim = {
-      url = "github:nix-community/nixvim?ref=nixos-26.05";
-      inputs.nixpkgs.follows = "nixpkgs";
+      url = "github:nix-community/nixvim?ref=nixos-26.11";
+      inputs.nixpkgs.follows = "nixpkgs-26-11";
     };
 
     sops-nix = {

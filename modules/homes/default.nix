@@ -8,6 +8,7 @@
 # homeConfigurations."<person>-<system>"; a desktop takes those of its own.
 {
   self,
+  inputs,
   config,
   lib,
   den,
@@ -23,12 +24,20 @@ in
 {
   den.homes = lib.genAttrs systems (
     system:
-    lib.genAttrs members (name: {
-      intoAttr = [
-        "homeConfigurations"
-        "${name}-${system}"
-      ];
-    })
+    lib.genAttrs members (
+      name:
+      {
+        intoAttr = [
+          "homeConfigurations"
+          "${name}-${system}"
+        ];
+        # 26.11, as the one desktop (cale) is, ahead of the rest: what a
+        # home runs has to be linked against the glibc of the GPU driver it
+        # loads, the system's, or nothing drawn with it starts. Goes with
+        # nixpkgs-26-11.
+        pkgs = inputs.nixpkgs-26-11.legacyPackages.${system};
+      }
+    )
   );
 
   # Whose home it is: their account, from Kanidm, has /home/<name> (a link to
