@@ -136,7 +136,15 @@ in
       # end it there; on anything but success it skips the two after it, to
       # pam_deny, as before. Local accounts pass at pam_unix, earlier.
       # Since 26.11 greetd's own stack is only a substack of `login`; it
-      # gets its default rules back (kanidm's among them) to add to.
+      # gets its default rules back (kanidm's among them) to add to, and
+      # what `login` gave its sessions: without pam_systemd the greeter has
+      # no XDG_RUNTIME_DIR and cosmic-comp won't start.
+      security.pam.services.greetd = {
+        startSession = true;
+        setLoginUid = true;
+        updateWtmp = true;
+        enableGnomeKeyring = true;
+      };
       security.pam.services.greetd.useDefaultRules = lib.mkForce true;
       security.pam.services.greetd.rules.account.login.enable = false;
       security.pam.services.greetd.rules.password.login.enable = false;

@@ -135,6 +135,7 @@
                 bitwarden
                 istilldontcareaboutcookies
                 darkreader
+                sponsorblock
               ]
               ++ pinned;
           };
