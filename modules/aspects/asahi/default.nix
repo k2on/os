@@ -22,14 +22,25 @@
       nixos.hardware.asahi.peripheralFirmwareDirectory = dir;
     };
 
-    nixos = {
-      imports = [ inputs.nixos-apple-silicon.nixosModules.apple-silicon-support ];
+    nixos =
+      { lib, ... }:
+      {
+        # The host's own release decides: 26.11 needs nixos-apple-silicon's
+        # main (see flake.nix).
+        imports = [
+          (
+            if lib.versionAtLeast lib.trivial.release "26.11" then
+              inputs.nixos-apple-silicon-main
+            else
+              inputs.nixos-apple-silicon
+          ).nixosModules.apple-silicon-support
+        ];
 
-      hardware.asahi = {
-        enable = true;
-        setupAsahiSound = lib.mkDefault false;
+        hardware.asahi = {
+          enable = true;
+          setupAsahiSound = lib.mkDefault false;
+        };
       };
-    };
 
     includes = [
       (den.lib.policy.when ({ host, ... }: host.hasAspect den.aspects.gui) den.aspects.asahi.provides.gui)

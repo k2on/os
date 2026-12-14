@@ -23,6 +23,10 @@
     };
 
     nixos-apple-silicon.url = "github:nix-community/nixos-apple-silicon?ref=release-2026-07-30";
+    # Its main, for a Mac on 26.11 (cale): the release above builds U-Boot
+    # without the DTC its build passes, which 26.11's dtc fails on
+    # (nixos-apple-silicon#557). Goes with nixpkgs-26-11.
+    nixos-apple-silicon-main.url = "github:nix-community/nixos-apple-silicon";
 
     home-manager = {
       url = "github:nix-community/home-manager?ref=release-26.05";
