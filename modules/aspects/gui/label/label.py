@@ -1,8 +1,12 @@
 """Prints the text on stdin (or the arguments) as a label on the Poooli L2.
 
 Over its Bluetooth serial port (RFCOMM), no pairing needed. The protocol is
-MiniXC/poooli's: set up, the paper's width, then each 384-dot row as an
-LZO1X-1 compressed bitmap XORed with 0x0D, then a feed.
+MiniXC/poooli's: set up, the paper's width, then each row as an LZO1X-1
+compressed bitmap XORed with 0x0D, then a feed. The library's rows are 384
+dots, its 203 dpi printer's; the L2 is 300 dpi and prints 576 (measured: a
+640-dot strip lost everything past 570 or so). It prints about 10 mm/s and
+drops what it has not printed when the connection closes, so the connection
+stays open until it is done.
 
     echo hi | label
     label "Flour" "2026-12-27"     # one line each
@@ -16,6 +20,7 @@ above and below.
 import os
 import socket
 import sys
+import time
 
 import lzo
 from PIL import Image, ImageDraw, ImageFont
@@ -26,12 +31,14 @@ INITIALIZE = b"\x1b\x1cset mm\x05\x08"
 PAPER_WIDTH = b"\x10\x7e\x68\x79\x7a\xed\x09"
 BMP = b"\x10\x7b\x3d\x3d"
 FEED = b"\x16\x16\x0c\x57\x0d"
-WIDTH = 384
+WIDTH = 576
+# 10 mm/s at 300 dpi.
+ROWS_PER_SECOND = 118
 KEY16 = 13 * 256 + 13
 KEY32 = ((13 * 256 + 13) * 256 + 13) * 256 + 13
 
-MARGIN = 24
-LARGEST, SMALLEST = 72, 20
+MARGIN = 36
+LARGEST, SMALLEST = 108, 30
 
 
 def ink(font, text):
@@ -148,6 +155,8 @@ def main():
         except OSError as e:
             sys.exit(f"label: can't reach the printer at {PRINTER} ({e}); is it on and Bluetooth up?")
         s.sendall(data)
+        time.sleep(image.height / ROWS_PER_SECOND + 3)
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -21,7 +21,7 @@ in
 
         libreoffice-qt
 
-        pkgs-unstable.signal-desktop
+        signal-desktop
         pkgs-unstable.gurk-rs
 
         (pass.withExtensions (exts: [ exts.pass-otp ]))
