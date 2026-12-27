@@ -3,6 +3,13 @@ let
   ark = config.ark;
 in
 {
+  # What `ark service home kettle wifi` (./cli) runs: `nix run .#home-kettle-wifi`.
+  perSystem =
+    { pkgs, ... }:
+    {
+      packages.home-kettle-wifi = pkgs.callPackage ./scripts/fellow/_package.nix { };
+    };
+
   ark.services.home = {
     oidc.callbacks = [ "/auth/oidc/callback" ];
 
@@ -40,6 +47,11 @@ in
             speakers = import ./_speakers.nix;
             automations = import ./_automations { inherit pkgs lib; };
             lamps = names: lib.concatMapStrings (n: "\n      - ${n}") names;
+            # The Fellow Stagg EKG Pro kettle. Added from the UI: Settings →
+            # Devices → Add integration → Fellow Stagg EKG Pro, with the
+            # kettle's IP; a kettle not on Wi-Fi yet is put on it by
+            # `ark service home kettle wifi` (./cli).
+            fellow_stagg = pkgs.callPackage ./_fellow_stagg.nix { };
             hass_config = pkgs.writeText "configuration.yaml" ''
               # Discovery
               default_config:
@@ -110,6 +122,7 @@ in
                 "${config.sops.templates."hass-secrets.yaml".path}:/config/secrets.yaml"
                 "${pkgs.home-assistant-custom-components.auth_oidc}/custom_components/auth_oidc:/config/custom_components/auth_oidc:ro"
                 "${pkgs.home-assistant-custom-components.adaptive_lighting}/custom_components/adaptive_lighting:/config/custom_components/adaptive_lighting:ro"
+                "${fellow_stagg}/custom_components/fellow_stagg:/config/custom_components/fellow_stagg:ro"
               ];
               environment.TZ = "America/Chicago";
               # Pinned: the image is pulled only when the tag changes, so

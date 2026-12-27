@@ -165,6 +165,18 @@ in
         };
       };
 
+      # home-manager's pimsync makes each local folder with the group
+      # `users` (26.11), which a Kanidm account isn't in, so systemd-tmpfiles
+      # fails on it; the same folders, their group left as it is.
+      systemd.user.tmpfiles.rules = pkgs.lib.mkForce (
+        map (account: "d ${account.local.path} 0750 ${user} - - -") (
+          pkgs.lib.filter (account: account.pimsync.enable) (
+            pkgs.lib.attrValues config.accounts.calendar.accounts
+            ++ pkgs.lib.attrValues config.accounts.contact.accounts
+          )
+        )
+      );
+
       # Every calendar in the folder, found by pimsync itself; Thunderbird
       # has its own (ark-thunderbird), so not from here.
       accounts.calendar.basePath = "${config.xdg.dataHome}/pim/calendars";
