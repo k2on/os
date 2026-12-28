@@ -6,7 +6,6 @@ let
   ark = config.ark;
 in
 {
-  # XXX: Steward has no login yet, so anyone can read and change what is in it.
   ark.public.steward = 443;
 
   ark.services.steward = {
@@ -15,6 +14,8 @@ in
       "zero"
       "zeroChanges" # zero-cache takes the port after its own
     ];
+
+    oidc.callbacks = [ "/api/auth/callback/oidc" ];
 
     # zero-cache's own files are a copy of the database: it makes them again.
     backup.postgres = [ "steward" ];
@@ -27,6 +28,8 @@ in
         services.steward = {
           enable = true;
           inherit (service) port;
+          baseURL = "https://${service.domain}";
+          oidc = { inherit (service.oidc) issuer clientId clientSecretFile; };
           apiPort = service.ports.api;
           zeroPort = service.ports.zero;
         };
