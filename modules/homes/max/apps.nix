@@ -9,6 +9,7 @@ in
     { pkgs, ... }:
     let
       apps = self.inputs.koon-apps.packages.${pkgs.stdenv.hostPlatform.system};
+      llm-agents = self.inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
     in
     {
       home.packages = with pkgs; [
@@ -49,7 +50,7 @@ in
 
         cloudflared
 
-        pkgs-unstable.claude-code
+        llm-agents.claude-code
 
         (chromium.override { enableWideVine = true; })
 

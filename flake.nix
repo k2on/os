@@ -68,6 +68,11 @@
 
     koon-apps.url = "github:k2on/apps";
 
+    # AI coding agents (claude-code, opencode, ...), bumped daily upstream,
+    # so they run ahead of nixpkgs-unstable. Not following our nixpkgs, so
+    # its binary cache (cache.numtide.com) has what we use.
+    llm-agents.url = "github:numtide/llm-agents.nix";
+
     comin = {
       url = "github:nlewo/comin";
       inputs.nixpkgs.follows = "nixpkgs";
