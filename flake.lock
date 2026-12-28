@@ -655,11 +655,11 @@
         "nixpkgs": "nixpkgs_7"
       },
       "locked": {
-        "lastModified": 1798480758,
-        "narHash": "sha256-VB1Pnta9QMFaXlIM0E+82nAs03aO2gNUehyaO7adV+Y=",
+        "lastModified": 1798494992,
+        "narHash": "sha256-mS9DbxDi7WtZXBlZz9B7HZ+379LVeSOjzeRZ0RkzYO8=",
         "owner": "k2on",
         "repo": "steward",
-        "rev": "3366a10892be5de6d3aafeda970524e3dd12668b",
+        "rev": "d25db8593d25c30b1351421d80cb8d00fa722008",
         "type": "github"
       },
       "original": {

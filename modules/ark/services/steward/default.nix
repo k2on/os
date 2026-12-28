@@ -34,6 +34,12 @@ in
           zeroPort = service.ports.zero;
         };
 
+        # Kanidm makes Steward's client as it starts, and Steward looks for it.
+        systemd.services.steward-server = {
+          after = [ "kanidm.service" ];
+          wants = [ "kanidm.service" ];
+        };
+
         # The Postgres every service here shares.
         services.postgresql.settings = {
           wal_level = "logical";
