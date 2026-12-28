@@ -68,6 +68,8 @@
 
     koon-apps.url = "github:k2on/apps";
 
+    steward.url = "github:k2on/steward";
+
     # AI coding agents (claude-code, opencode, ...), bumped daily upstream,
     # so they run ahead of nixpkgs-unstable. Not following our nixpkgs, so
     # its binary cache (cache.numtide.com) has what we use.

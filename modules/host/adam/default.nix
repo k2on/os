@@ -29,6 +29,7 @@ in
       service-pass
       service-photos
       service-radicale
+      service-steward
       service-waka
       service-webdav
       ark-nginx
