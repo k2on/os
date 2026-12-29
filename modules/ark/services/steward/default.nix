@@ -29,7 +29,7 @@ in
           enable = true;
           inherit (service) port;
           baseURL = "https://${service.domain}";
-          oidc = { inherit (service.oidc) issuer clientId clientSecretFile scopes; };
+          oidc = { inherit (service.oidc) issuer clientId clientSecretFile; };
           apiPort = service.ports.api;
           zeroPort = service.ports.zero;
         };
